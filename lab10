@@ -1,0 +1,36 @@
+# Step 1: Create GPO
+
+$gpoName = "PreventSharing"
+
+$gpo = New-GPO -Name $gpoName `
+    -Comment "Prevent Application Sharing"
+
+    # Step 2: Link GPO to Finance OU
+
+$ouPath = "OU=Finance,DC=mednovahealth,DC=local"
+
+New-GPLink -Name $gpoName `
+    -Target $ouPath `
+    -LinkEnabled Yes `
+    -Enforced No
+
+# Step 3: Configure Prevent Sharing
+
+Set-GPRegistryValue `
+    -Name $gpoName `
+    -Key "HKCU\Software\Policies\Microsoft\Conferencing" `
+    -ValueName "NoSharing" `
+    -Type DWord `
+    -Value 1
+
+# Step 4: Verify GPO
+
+Get-GPO -Name $gpoName
+
+# Step 5: Verify Registry Setting
+
+Get-GPRegistryValue `
+    -Name $gpoName `
+    -Key "HKCU\Software\Policies\Microsoft\Conferencing"
+
+Write-Host "GPO CONFIGURATION COMPLETED!"
