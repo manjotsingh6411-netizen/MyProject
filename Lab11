@@ -1,0 +1,26 @@
+# Create disk monitoring script
+
+$script = @'
+$disk = Get-PSDrive C
+$free = [math]::Round($disk.Free / 1GB, 2)
+
+Write-Output "Free Space: $free GB"
+
+if ($free -lt 10) {
+    Write-Output "Low Disk Space!"
+}
+else {
+    Write-Output "Disk Space is Normal."
+}
+'@
+
+Set-Content "C:\DiskCheck.ps1" $script
+
+# Create action
+$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument '-File "C:\DiskCheck.ps1"'
+
+# Create trigger
+$trigger = New-ScheduledTaskTrigger -Daily -At 2AM
+
+# Create scheduled task
+Register-ScheduledTask -TaskName "DailyDiskCheck" -Action $action -Trigger $trigger -User "Administrator"
